@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model attempts {
+  id                    Int             @id @default(autoincrement())
+  user_id               Int
+  started_at            DateTime?       @default(now()) @db.Timestamp(6)
+  submitted_at          DateTime?       @db.Timestamp(6)
+  status                String?         @default("started") @db.VarChar(20)
+  current_stage         Int             @default(1)
+  selected_question_ids Int[]           @default([])
+  ai_report             Json?
+  share_token           String?         @unique @db.VarChar(64)
+  checklist_done        String[]        @default([])
+  users                 users           @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_attempt_user")
+  report_scores         report_scores[]
+  responses             responses[]
+
+  @@index([user_id], map: "idx_attempt_user")
+}
+
+model categories {
+  id             Int             @id @default(autoincrement())
+  name           String          @unique @db.VarChar(100)
+  slug           String?         @unique @db.VarChar(80)
+  description    String?
+  archetype_name String?         @db.VarChar(120)
+  skeleton_key   String?         @db.VarChar(40)
+  questions      questions[]
+  report_scores  report_scores[]
+  target_options options[]       @relation("OptionTargetCategory")
+}
+
+model options {
+  id                 Int         @id @default(autoincrement())
+  question_id        Int
+  target_category_id Int?
+  option_text        String      @db.VarChar(255)
+  value              Int
+  questions          questions   @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_option_question")
+  target_category    categories? @relation("OptionTargetCategory", fields: [target_category_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_option_target_category")
+  responses          responses[]
+
+  @@index([question_id], map: "idx_option_question")
+}
+
+model questions {
+  id                       Int         @id @default(autoincrement())
+  question_text            String
+  category_id              Int
+  question_type            String      @default("mcq") @db.VarChar(20)
+  stage                    Int         @default(2)
+  is_dynamic               Boolean     @default(false)
+  origin                   String      @default("seed") @db.VarChar(20)
+  is_active                Boolean     @default(true)
+  hint_chips               String[]    @default([])
+  generated_for_attempt_id Int?
+  trigger_category_id      Int?
+  trigger_min_pct          Int?
+  order_index              Int         @default(0)
+  created_at               DateTime?   @default(now()) @db.Timestamp(6)
+  options                  options[]
+  categories               categories  @relation(fields: [category_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_question_category")
+  responses                responses[]
+
+  @@index([stage, is_active, category_id], map: "idx_question_stage_active_cat")
+}
+
+model report_scores {
+  id          Int        @id @default(autoincrement())
+  attempt_id  Int
+  category_id Int
+  score       Int
+  attempts    attempts   @relation(fields: [attempt_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_report_attempt")
+  categories  categories @relation(fields: [category_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_report_category")
+
+  @@unique([attempt_id, category_id], map: "uq_report_attempt_category")
+  @@index([attempt_id], map: "idx_report_attempt")
+}
+
+model responses {
+  id          Int       @id @default(autoincrement())
+  attempt_id  Int
+  question_id Int
+  option_id   Int?
+  answer_text String?
+  attempts    attempts  @relation(fields: [attempt_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_response_attempt")
+  options     options?  @relation(fields: [option_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_response_option")
+  questions   questions @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_response_question")
+
+  @@unique([attempt_id, question_id], map: "uq_response_attempt_question")
+  @@index([attempt_id], map: "idx_response_attempt")
+}
+
+model users {
+  id         Int        @id @default(autoincrement())
+  name       String     @db.VarChar(100)
+  email      String     @unique @db.VarChar(255)
+  password   String
+  role       String     @default("user") @db.VarChar(20)
+  age_band   String     @default("high_school") @db.VarChar(30)
+  created_at DateTime?  @default(now()) @db.Timestamp(6)
+  attempts   attempts[]
+}
+
+model app_settings {
+  key        String   @id @db.VarChar(80)
+  value      Json
+  updated_at DateTime @updatedAt
+}

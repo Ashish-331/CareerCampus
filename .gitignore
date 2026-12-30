@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Build outputs
+dist/
+frontend/dist/
+build/
+
+# Prisma generated client
+backend/src/generated/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local Impeccable runtime caches & scratch mocks
+.impeccable/hook.cache.json
+.impeccable/mocks/
+.impeccable/questions/

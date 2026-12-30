@@ -1,0 +1,50 @@
+:root {
+  /* Palette — Matcha & Brass */
+  --bg-ground: #F4EFE6;
+  --bg-surface: #FBF8F2;
+  --bg-surface-highlight: #FFFDF8;
+  --bg-muted: #EAE3D5;
+  --bg-option-hover: #EFE9DC;
+  --bg-shimmer-mid: #F2ECE0;
+  --bg-input: #FFFFFF;
+  --bg-selected: #E3EAE4;
+  --bg-header: #23382D;
+  --bg-header-hover: #2D4639;
+
+  --ink-primary: #16211B;
+  --ink-secondary: #4A5A51;
+  --ink-on-dark: #F4EFE6;
+  --ink-on-dark-muted: #C8D5CD;
+
+  --accent-brass: #B8863B;
+  --accent-brass-text: #7D561C;
+  --accent-brass-light: #E2B86B;
+
+  --state-success: #245C42;
+  --state-success-bg: #E5EFE9;
+  --state-error: #9E2F2B;
+  --state-error-bg: #F9EAE9;
+  --state-info-bg: #EDE7DA;
+
+  --border-subtle: #DCD4C4;
+  --border-strong: #BFB49E;
+
+  /* Typography */
+  --font-display: 'Petrona', Georgia, serif;
+  --font-sans: 'Commissioner', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Azeret Mono', ui-monospace, monospace;
+
+  /* Type Scale (1.15–1.2 Operate scale) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
+  /* Spacing & Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-sheet: 0 2px 10px rgba(22, 33, 27, 0.05);
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
